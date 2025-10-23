@@ -111,3 +111,33 @@ class Ledger:
         if type(answer) is not bool:
             raise ValueError("expected a Boolean reading")
         return self._append(branch, expected, source, _text(probe), answer)
+
+    def _check(self, revision):
+        if type(revision) is not int or not 0 <= revision < 2**63:
+            raise ValueError("invalid revision")
+        if revision and not self.db.execute(
+            "SELECT 1 FROM events WHERE revision=?", (revision,)
+        ).fetchone():
+            raise ValueError(f"unknown revision: {revision}")
+
+    def fork(self, name, revision):
+        """Share an existing prefix. The new branch points at its last event."""
+        with self._transaction():
+            self._check(revision)
+            if _text(name) in self.branches():
+                raise ValueError(f"branch already exists: {name}")
+            self.db.execute("INSERT INTO branches VALUES (?,?)", (name, revision or None))
+
+    def history(self, revision) -> tuple[Event, ...]:
+        """Read only the ancestry of a revision, in recording order."""
+        self._check(revision)
+        rows = self.db.execute("""
+            WITH RECURSIVE path AS (
+                SELECT * FROM events WHERE revision=?
+                UNION ALL
+                SELECT e.* FROM events e JOIN path p ON p.parent=e.revision
+            ) SELECT * FROM path ORDER BY revision
+        """, (revision,))
+        return tuple(Event(seq, parent or 0, timestamp, source, probe,
+                           None if answer is None else bool(answer), target)
+                     for seq, parent, timestamp, source, probe, answer, target in rows)

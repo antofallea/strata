@@ -26,3 +26,19 @@ class Storage(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     log.observe("ping", answer, source="x", expected=0)
             self.assertEqual(log.branches(), {"main": 0})
+
+    def test_histories_are_isolated(self):
+        with Ledger(":memory:", "test") as log:
+            first = log.observe("a", False, source="sensor", expected=0)
+            second = log.observe("b", True, source="sensor", expected=first)
+            log.fork("what if", first)
+            third = log.observe("b", False, source="other", branch="what if", expected=first)
+            self.assertEqual(log.branches(), {"main": second, "what if": third})
+            self.assertEqual([r.revision for r in log.history(third)], [first, third])
+            self.assertTrue(log.history(second)[-1].answer)
+            self.assertFalse(log.history(third)[-1].answer)
+            self.assertEqual(log.history(0), ())
+            with self.assertRaises(ValueError):
+                log.fork("main", 0)
+            with self.assertRaises(ValueError):
+                log.fork("ghost", 999)
