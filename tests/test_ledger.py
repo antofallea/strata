@@ -42,3 +42,18 @@ class Storage(unittest.TestCase):
                 log.fork("main", 0)
             with self.assertRaises(ValueError):
                 log.fork("ghost", 999)
+
+    def test_retractions_cannot_escape_a_path(self):
+        with Ledger(":memory:", "test") as log:
+            one = log.observe("x", True, expected=0, source="sensor")
+            log.fork("alt", one)
+            two = log.observe("x", False, expected=one, source="operator")
+            with self.assertRaises(ValueError):
+                log.retract(two, branch="alt", expected=one, source="operator")
+            three = log.retract(one, expected=two, source="operator")
+            self.assertEqual(len(log.history(three)), 3)
+            self.assertEqual([r.revision for r in log.active(three)], [two])
+            self.assertEqual(len(log.active(one)), 1)
+            for target in [one, three]:
+                with self.assertRaises(ValueError):
+                    log.retract(target, expected=three, source="operator")

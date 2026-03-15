@@ -141,3 +141,14 @@ class Ledger:
         return tuple(Event(seq, parent or 0, timestamp, source, probe,
                            None if answer is None else bool(answer), target)
                      for seq, parent, timestamp, source, probe, answer, target in rows)
+
+    def active(self, revision) -> tuple[Event, ...]:
+        path = self.history(revision)
+        withdrawn = {r.retracts for r in path if r.retracts is not None}
+        return tuple(r for r in path if r.probe is not None and r.revision not in withdrawn)
+
+    def retract(self, target, *, source, expected, branch="main"):
+        # Ancestry at an immutable revision cannot change. _append rechecks the head.
+        if type(target) is not int or target not in {e.revision for e in self.active(expected)}:
+            raise ValueError(f"observation {target} is not active on this path")
+        return self._append(branch, expected, source, retracts=target)
