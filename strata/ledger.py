@@ -152,3 +152,8 @@ class Ledger:
         if type(target) is not int or target not in {e.revision for e in self.active(expected)}:
             raise ValueError(f"observation {target} is not active on this path")
         return self._append(branch, expected, source, retracts=target)
+
+    def diff(self, before, after):
+        left = {event.revision for event in self.active(before)}
+        right = {event.revision for event in self.active(after)}
+        return {"added": sorted(right - left), "removed": sorted(left - right)}

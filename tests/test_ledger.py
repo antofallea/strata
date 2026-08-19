@@ -57,3 +57,11 @@ class Storage(unittest.TestCase):
             for target in [one, three]:
                 with self.assertRaises(ValueError):
                     log.retract(target, expected=three, source="operator")
+
+    def test_diff_is_directed(self):
+        with Ledger(":memory:", "test") as log:
+            a = log.observe("x", True, expected=0, source="sensor")
+            b = log.retract(a, expected=a, source="operator")
+            c = log.observe("x", False, expected=b, source="sensor")
+            self.assertEqual(log.diff(a, c), {"removed": [a], "added": [c]})
+            self.assertEqual(log.diff(b, a), {"removed": [], "added": [a]})
