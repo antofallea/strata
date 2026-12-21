@@ -1,5 +1,17 @@
 # STRATA
 
+<p align="left">
+  <a href="https://github.com/antofallea/strata/actions/workflows/checks.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/antofallea/strata/checks.yml?style=for-the-badge&label=CI&logo=githubactions" alt="CI" />
+  </a>
+  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/Core_Deps-Zero_(Stdlib)-00c835?style=for-the-badge" alt="Zero Core Dependencies" />
+  <img src="https://img.shields.io/badge/Storage-SQLite_Journal-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite Journal" />
+  <a href="https://github.com/antofallea/abyss">
+    <img src="https://img.shields.io/badge/Ecosystem-ABYSS_Stack-0ea5e9?style=for-the-badge" alt="ABYSS Stack" />
+  </a>
+</p>
+
 A branching journal of Boolean measurements for Python 3.11+. SQLite is the
 only storage engine. A file belongs to one caller-supplied model identifier.
 A revision is an immutable observation or retraction. Branches point to revisions.
